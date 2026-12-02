@@ -1,0 +1,18 @@
+# Параметры проекта: все «магические числа» живут здесь, а не в коде.
+seed: 42                  # фиксирует случайность, чтобы результаты воспроизводились
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  reports: reports
+
+split:                    # разбиение по порядку TransactionDT, без перемешивания
+  train_frac: 0.6
+  val_frac: 0.2
+  test_frac: 0.2
+
+alert_rate: 0.01          # можно проверить вручную не более 1% транзакций
+
+cost:
+  false_alarm: null       # стоимость проверки одной транзакции: определим на этапе 2
