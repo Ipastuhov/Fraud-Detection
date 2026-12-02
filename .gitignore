@@ -1,0 +1,42 @@
+# --- Данные 
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+*.zip
+*.parquet
+*.feather
+
+# --- Окружение и кэш Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Артефакты обучения
+models/
+catboost_info/
+mlruns/
+*.pkl
+*.joblib
+*.cbm
+*.db
+*.sqlite3
+*.log
+
+# --- Секреты
+.env
+kaggle.json
+
+# --- Редакторы и операционные системы
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Покрытие тестов
+.coverage
+htmlcov/
