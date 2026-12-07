@@ -5,6 +5,57 @@
 
 ---
 
+## 2025-12-07 — Схема разбиения: time-based 60/20/20 по TransactionDT
+
+**Статус:** принято
+**Контекст:** подготовка к обучению (`problem_statement.md` §5, `feature_policy.md`)
+**Параметры:** `split.train_frac = 0.6`, `split.val_frac = 0.2`, `split.test_frac = 0.2` (в `configs/config.yaml`)
+
+### Решение
+
+Данные делятся на train/val/test **строго по порядку `TransactionDT`**:
+
+1. Отсортировать все строки по `TransactionDT` (уже отсортированы, проверено в EDA).
+2. Разбить по индексу: первые 60% — train, следующие 20% — val, последние 20% — test.
+3. Никакого перемешивания (shuffle) и никакого `sklearn.train_test_split`.
+
+### Почему time-based, а не random
+
+Random split создаёт **temporal leakage**: в train попадают транзакции из будущего
+относительно val/test. Модель обучается на «будущем» и показывает завышенные
+offline-метрики, но в проде встречает только прошлое и проваливается.
+Это классический **offline→online gap**, и он обычно означает именно утечку.
+
+Time-based split воспроизводит **реальные условия прода**: на момент предсказания
+модель видит только прошлое. Метрики на val/test становятся честными.
+
+### Почему 60/20/20
+
+- 60% train = 354 324 строки — достаточно для обучения.
+- 20% val = 118 108 строк (~4 133 фрода) — достаточно для стабильной
+  оценки `precision @ alert_rate = 1%`.
+- 20% test = 118 108 строк (~4 133 фрода) — holdout, не трогаем до финала.
+
+Меньшие val/test (например, 10/10) дают слишком шумные метрики при `fraud rate = 3.5%`.
+
+### Реализация
+
+```python
+import pandas as pd
+
+df = pd.read_parquet("data/interim/train.parquet")
+df = df.sort_values("TransactionDT").reset_index(drop=True)
+
+n = len(df)
+n_train = int(n * 0.6)
+n_val = int(n * 0.2)
+
+train = df.iloc[:n_train]
+val = df.iloc[n_train:n_train + n_val]
+test = df.iloc[n_train + n_val:]
+
+assert len(train) + len(val) + len(test) == n
+
 ## 2025-12-07 — Метрики: PR-AUC (primary), precision/recall/money_recall @ 1%, ROC-AUC (secondary)
 
 **Статус:** принято
