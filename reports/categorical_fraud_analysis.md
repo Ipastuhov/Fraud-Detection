@@ -1,6 +1,6 @@
 # Categorical features — fraud analysis
 
-**Generated:** 2026-12-08 01:01
+**Generated:** 2026-12-08 01:37
 
 Overall fraud rate: **3.4990%**
 

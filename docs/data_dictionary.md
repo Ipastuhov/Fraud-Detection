@@ -102,6 +102,20 @@
 | `DeviceInfo` | `category` | Информация об устройстве (например, `Windows`, `iOS`, `Trident/7.0`) | ~70% `NaN`. Много уникальных значений. |
 | `id_12`–`id_38` | `category` | Анонимизированные identity-признаки (браузер, ОС, версия, экран, фичи из device fingerprint) | Часть колонок называется **с дефисом**: `id-12`…`id-38` (особенность Kaggle). В ноутбуке обращаться через `df["id-30"]`, не `df.id-30`. |
 
+## Производные time-based признаки
+
+Зависят от допущения A1 (`docs/assumptions_and_risks.md`): `TransactionDT` — offset
+от `base_date = 2017-11-30` (из `configs/config.yaml`). Абсолютные значения
+`hour` и `day_of_week` условны.
+
+| Признак | Тип | Как строится | Зависит от |
+|---|---|---|---|
+| `dt` | datetime | `pd.to_datetime(TransactionDT, unit="s", origin=base_date)` | A1 |
+| `hour` | int8 | `dt.hour` | A1 |
+| `day_of_week` | int8 | `dt.dayofweek` (0=Mon, 6=Sun) | A1 |
+| `is_weekend` | int8 | `(day_of_week >= 5).astype(int)` | A1 |
+| `week` | int16 | `(dt - base_date).dt.days // 7` | A1 |
+
 ## Особенности данных
 
 - **Дисбаланс классов:** ~3.5% фрода → accuracy бесполезна, использовать AUC-ROC, AUPRC, precision/recall, F1.

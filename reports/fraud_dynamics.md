@@ -1,6 +1,6 @@
 # Fraud dynamics by week
 
-**Generated:** 2026-12-08 01:01
+**Generated:** 2026-12-08 01:37
 
 ## Overall
 
