@@ -5,6 +5,19 @@
 
 **Статус:** в разработке
 
+## О проекте
+
+Fraud detection на датасете IEEE-CIS. Постановка задачи, данные и решения:
+- [`docs/problem_statement.md`](docs/problem_statement.md) — что предсказываем, в какой момент, на каких данных.
+- [`docs/data_dictionary.md`](docs/data_dictionary.md) — описание признаков.
+- [`docs/decisions.md`](docs/decisions.md) — принятые решения.
+
+## Scope
+
+- Анализ и обучение — на `train_*` данных.
+- `test_*` файлы в текущей итерации не используются (нет меток `isFraud`).
+  См. `docs/decisions.md`.
+
 ## Данные
 
 Данные не хранятся в репозитории. Скачайте их с соревнования IEEE-CIS Fraud Detection

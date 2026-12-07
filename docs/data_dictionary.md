@@ -26,11 +26,12 @@
 | Источник | Kaggle, IEEE-CIS Fraud Detection |
 | Train (transaction) | 590 540 строк × 394 колонки |
 | Train (identity) | 144 233 строки × 41 колонка |
-| Test (transaction) | 506 691 строка × 393 колонки |
+| Test (transaction) | 506 691 строка × 393 колонки | **Не используется** (нет `isFraud`), см. `docs/decisions.md` |
 | Test (identity) | 141 907 строк × 41 колонка |
 | После merge (train) | 590 540 × 434 (identity покрывает ~24.4%) |
 | Целевая переменная | `isFraud` (бинарная) |
 | Дисбаланс классов | ~3.5% фрода (20 663 из 590 540) |
+> Постановка задачи и границы знания — в [`problem_statement.md`](problem_statement.md).
 
 ## Целевая переменная
 
