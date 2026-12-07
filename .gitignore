@@ -6,6 +6,9 @@ data/processed/*
 *.zip
 *.parquet
 *.feather
+reports/figures/*.png
+reports/figures/*.pdf
+reports/figures/*.jpg
 
 # --- Окружение и кэш Python
 .venv/
