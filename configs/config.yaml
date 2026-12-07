@@ -26,3 +26,7 @@ metrics:
     - recall
     - money_recall
   secondary: roc_auc
+
+time:
+  base_date: "2017-11-30"    # TransactionDT offset origin (Kaggle docs, см. docs/assumptions_and_risks.md A1)
+  dt_unit: "s"               # TransactionDT в секундах
