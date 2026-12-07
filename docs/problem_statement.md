@@ -83,9 +83,24 @@
 
 ### Offline (ML-метрики)
 
-- **Primary:** `AUPRC` (area under precision-recall curve) — устойчивее к дисбалансу, чем `AUC-ROC`.
-- **Secondary:** `AUC-ROC` — для сравнения с публичными бенчмарками Kaggle.
-- **Business-facing:** `precision`, `recall`, `F1` **при фиксированном `alert_rate = 1%`** (бюджет на ручную проверку). Это ключевая метрика: «что мы ловим, если можем проверять только 1% транзакций».
+| Метрика | Роль | Формула | Смысл |
+|---|---|---|---|
+| **PR-AUC** | Primary | ∫ precision d(recall) | Качество ранжирования при дисбалансе |
+| **Recall @ 1%** | Business | TP / (TP+FN) при threshold → 1% алертов | Доля пойманного фрода |
+| **Precision @ 1%** | Business | TP / (TP+FP) при threshold → 1% алертов | КПД аналитика |
+| **Money Recall @ 1%** | Business (cost) | Σ Amt(TP) / Σ Amt(all fraud) | Доля пойманных денег |
+| **ROC-AUC** | Secondary | ∫ TPR d(FPR) | Сравнение с Kaggle-бенчмарками |
+
+**PR-AUC — primary.** Random baseline = **0.035** (= fraud rate), не 0.5. Хорошо = 0.30–0.50.
+
+**Business-метрики @ `alert_rate = 1%`.** Порог: `threshold = np.quantile(y_pred_proba, 1 - alert_rate)`.
+
+**Потолок recall @ 1%:** при `fraud rate = 3.5%` и `alert_rate = 1%` максимум —
+**28.6%** (10 из 35 фродов на 1000 транзакций). Реалистично **15–25%**. Это бюджет,
+а не качество модели.
+
+**Money Recall @ 1%** взвешен по `TransactionAmt` — критично, потому что `FN = TransactionAmt`.
+Может быть выше или ниже recall по количеству — зависит от того, ловим ли крупные транзакции.
 
 ### Online (в проде — концептуально)
 

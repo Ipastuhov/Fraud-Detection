@@ -17,3 +17,11 @@ alert_rate: 0.01          # можно проверить вручную не б
 cost:
   false_alarm: 15         # $ за одну ложную тревогу (ручная проверка + фрикшн клиента)
   # Стоимость FN = TransactionAmt транзакции (переменная, см. docs/decisions.md)
+
+metrics:
+  primary: pr_auc
+  at_alert_rate:               # считаются при threshold → alert_rate
+    - precision
+    - recall
+    - money_recall
+  secondary: roc_auc
