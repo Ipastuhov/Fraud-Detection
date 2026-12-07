@@ -116,6 +116,19 @@
 | `is_weekend` | int8 | `(day_of_week >= 5).astype(int)` | A1 |
 | `week` | int16 | `(dt - base_date).dt.days // 7` | A1 |
 
+## Missingness-derived features (candidate)
+
+| Признак | Тип | Как строится | Зависит от |
+|---|---|---|---|
+| `n_missing_V` | int16 | Кол-во NaN среди V-колонок в строке | A1 (нет) |
+| `n_missing_id` | int16 | Кол-во NaN среди id-колонок в строке | A1 (нет) |
+| `n_missing_D` | int16 | Кол-во NaN среди D-колонок в строке | A1 (нет) |
+| `n_missing_M` | int16 | Кол-во NaN среди M-колонок в строке | A1 (нет) |
+| `n_missing_total` | int16 | Общее число NaN по этим группам | A1 (нет) |
+
+Эти фичи **не зависят от времени**, доступны в момент `t` (это агрегаты по текущей строке),
+поэтому не нарушают `feature_policy.md`.
+
 ## Особенности данных
 
 - **Дисбаланс классов:** ~3.5% фрода → accuracy бесполезна, использовать AUC-ROC, AUPRC, precision/recall, F1.
