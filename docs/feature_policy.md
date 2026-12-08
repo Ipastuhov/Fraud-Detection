@@ -105,6 +105,20 @@
 - If delta is significant -> keep rare values (target encoding handles them) or use CatBoost native handling.
 - Collapsing must be done on train only, categories fixed, applied to val/test (see cross-split rule).
 
+## V-columns policy (based on reports/v_columns_analysis.md)
+
+V columns (`V1`-`V339`) form ~5-15 "blocks" (Vesta engines). Within a block:
+- columns share missing pattern (agreement > 0.99)
+- columns are highly correlated (|Spearman| > 0.9)
+
+Policy:
+- Keep **1 representative per block** (lowest missing_rate).
+- Drop other columns in the block (redundant).
+- Additionally keep `is_<block>_missing` flag if block missingness is predictive.
+- Use `n_missing_V` as row-level feature.
+
+This reduces 339 V columns to ~5-15 useful features + block-level flags.
+
 ## Связанные документы
 
 - `docs/problem_statement.md` §4 — граница знания (концептуально).
