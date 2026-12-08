@@ -23,5 +23,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=7", "ipykernel"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: uses real data (slower)",
+]
+addopts = "-m 'not integration'"
