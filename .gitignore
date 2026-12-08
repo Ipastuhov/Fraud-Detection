@@ -43,3 +43,7 @@ Thumbs.db
 # --- Покрытие тестов
 .coverage
 htmlcov/
+
+*.egg-info/
+build/
+dist/
