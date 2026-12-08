@@ -42,7 +42,7 @@ class TestAlertMask:
 
     def test_invalid_alert_rate(self):
         with pytest.raises(ValueError):
-            alert_mask(np.arange(10), alert_rate=0.0)
+            alert_mask(np.arange(10), alert_rate=-0.1)
         with pytest.raises(ValueError):
             alert_mask(np.arange(10), alert_rate=1.5)
 
@@ -143,3 +143,52 @@ class TestEvaluateAll:
         result = evaluate_all(y_true, y_score, amount, alert_rate=0.25, fp_cost=15)
         for k, v in result.items():
             assert isinstance(v, (int, float)), f"{k} is {type(v)}"
+
+class TestHandCalculated:
+    """Один пример, посчитанный вручную. Сверяет формулы с ожидаемым ответом
+
+    Пример: N=10, 4 фрода (idx 1, 3, 5, 8), alert_rate=0.3 (k=3)
+    Детали — в notebooks/07_metrics_manual_check.ipynb
+    """
+    y_true = np.array([0, 1, 0, 1, 0, 1, 0, 0, 1, 0])
+    y_score = np.array([0.9, 0.85, 0.7, 0.65, 0.6, 0.55, 0.5, 0.4, 0.3, 0.2])
+    amount = np.array([10, 100, 20, 200, 30, 300, 40, 50, 400, 60], dtype=float)
+    alert_rate = 0.3
+    fp_cost = 15.0
+
+    def test_alert_mask_top3(self):
+        """top-3 по score = idx 0, 1, 2"""
+        mask = alert_mask(self.y_score, self.alert_rate)
+        assert list(np.where(mask)[0]) == [0, 1, 2]
+
+    def test_precision_hand(self):
+        """TP=1 (idx1), алертов=3 -> precision = 1/3"""
+        assert precision_at_alert_rate(self.y_true, self.y_score, self.alert_rate) == pytest.approx(1 / 3)
+
+    def test_recall_hand(self):
+        """Поймали 1 из 4 фродов -> 1/4"""
+        assert recall_at_alert_rate(self.y_true, self.y_score, self.alert_rate) == pytest.approx(1 / 4)
+
+    def test_money_recall_hand(self):
+        """Пойманные деньги $100 из $1000 -> 0.1"""
+        assert money_recall_at_alert_rate(self.y_true, self.y_score, self.amount, self.alert_rate) == pytest.approx(0.1)
+
+    def test_cost_hand(self):
+        """FN=900 (idx3+idx5+idx8), FP=2x15=30 -> cost=930"""
+        assert cost_at_alert_rate(self.y_true, self.y_score, self.amount, self.alert_rate, self.fp_cost) == pytest.approx(930.0)
+
+    def test_savings_hand(self):
+        """1000 - 930 = 70"""
+        assert savings_at_alert_rate(self.y_true, self.y_score, self.amount, self.alert_rate, self.fp_cost) == pytest.approx(70.0)
+
+    def test_threshold_hand(self):
+        """k=3, threshold = 0.7"""
+        assert alert_threshold(self.y_score, self.alert_rate) == pytest.approx(0.70)
+
+    def test_pr_auc_hand(self):
+        """AP = 1/8 + 1/8 + 1/8 + 1/9 = 35/72"""
+        assert pr_auc(self.y_true, self.y_score) == pytest.approx(35 / 72, abs=1e-6)
+
+    def test_roc_auc_hand(self):
+        """13 concordant pairs / (4x6) = 13/24"""
+        assert roc_auc(self.y_true, self.y_score) == pytest.approx(13 / 24)

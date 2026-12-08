@@ -46,9 +46,13 @@ def _to_arrays(
 
 
 def _validate_alert_rate(alert_rate: float) -> None:
-    """alert_rate должен быть в (0, 1]"""
-    if not (0.0 < alert_rate <= 1.0):
-        raise ValueError(f"alert_rate must be in (0, 1], got {alert_rate}")
+    """alert_rate должен быть в [0, 1].
+
+    0 — легитимный edge case: "ничего не проверять" (baseline для cost/savings).
+    1 — "проверять всё".
+    """
+    if not (0.0 <= alert_rate <= 1.0):
+        raise ValueError(f"alert_rate must be in [0, 1], got {alert_rate}")
 
 
 def alert_mask(y_score: ArrayLike, alert_rate: float) -> np.ndarray:
