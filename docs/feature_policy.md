@@ -91,6 +91,20 @@
    - Да, но OOF/time-aware -> [Пограничный] (при условии).
    - Да, напрямую -> [Запрещено].
 
+## Categorical encoding policy (based on `reports/cardinality_analysis.md`)
+
+| Cardinality | Columns | Strategy |
+|---|---|---|
+| Low (<=10) | ProductCD, card4, card6, M1-M9, DeviceType | One-hot OR `category` dtype (natively) |
+| Medium (11-50) | most id_* | `category` dtype; target encoding with CV if needed |
+| High (51-500) | P_emaildomain, R_emaildomain, card2-card3, addr1 | Target encoding with smoothing (out-of-fold), OR `category` for CatBoost |
+| Very high (>500) | DeviceInfo, card1, id_30 | Frequency encoding; consider dropping or binning |
+
+**Rare values (< 100 rows):**
+- If delta vs common categories is < 0.5pp in absolute value -> collapse to `OTHER` before split.
+- If delta is significant -> keep rare values (target encoding handles them) or use CatBoost native handling.
+- Collapsing must be done on train only, categories fixed, applied to val/test (see cross-split rule).
+
 ## Связанные документы
 
 - `docs/problem_statement.md` §4 — граница знания (концептуально).

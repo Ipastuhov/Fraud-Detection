@@ -5,6 +5,57 @@
 
 ---
 
+## 2025-12-08 — Cardinality and rare values: strategies per column
+
+**Статус:** принято
+**Контекст:** EDA (`04_eda_cardinality.ipynb`), подготовка к feature engineering
+**Документ:** `reports/cardinality_analysis.md`, `docs/feature_policy.md` (секция "Categorical encoding policy")
+
+### Решение
+
+Проанализировали кардинальность всех категориальных признаков. Результаты:
+
+- **Низкая кардинальность (<=10):** ProductCD, card4, card6, M1-M9, DeviceType.
+  One-hot или нативный `category` dtype. Rare values отсутствуют.
+- **Средняя (11-50):** большинство `id_*`. `category` dtype или target encoding
+  с CV. Rare values есть, но покрывают < 1% строк.
+- **Высокая (51-500):** P_emaildomain, R_emaildomain, card2, addr1.
+  Target encoding с smoothing (out-of-fold) или CatBoost native.
+- **Очень высокая (>500):** DeviceInfo, card1. Frequency encoding
+  или binning. One-hot неприменим.
+
+### Почему это критично
+
+1. **One-hot взрывается** на high-cardinality (>50 колонок). Нужна другая стратегия.
+2. **Rare values (< 100 rows) = шум.** fraud_rate для них нестабилен, модель
+   переобучается. Правильно: collapse to OTHER или target encoding.
+3. **Rare в test, не в train** -> one-hot колонка всегда 0 в train, 1 в test.
+   Модель не обучена. Правильно: collapse на train, фиксировать категории,
+   применять к val/test.
+4. **CatBoost/LightGBM** сами обрабатывают rare через min_data_in_leaf,
+   но нужно знать, сколько таких категорий.
+
+### Последствия
+
+- В feature engineering: стратегия кодирования фиксируется per-column
+  в `feature_policy.md`.
+- Collapse rare to OTHER (если сигнала нет) делается **на train only**,
+  словарь категорий фиксируется, применяется к val/test.
+- Target encoding с smoothing: `encoded = (sum_fraud + prior*alpha) / (count + alpha)`,
+  out-of-fold, чтобы избежать leakage.
+- Frequency encoding для very_high cardinality — безопасная альтернатива one-hot.
+- DeviceInfo и подобные — рассмотреть binning или dropping, если сигнала нет.
+
+### Что НЕ следует делать
+
+- Не делать one-hot на колонки с > 50 категорий — взрыв размерности.
+- Не делать target encoding без out-of-fold — утечка.
+- Не collapse редкие в OTHER, если они несут сигнал (delta > 0.5 п.п.).
+- Не применять к test словарь категорий, построенный на train+test —
+  это leakage (см. feature_policy.md, пограничные признаки).
+
+---
+
 ## 2025-12-08 — Missingness analysis: пропуски как фичи
 
 **Статус:** принято
