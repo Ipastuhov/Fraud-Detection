@@ -138,3 +138,85 @@ def add_basic_features(df: pd.DataFrame, config: dict[str, Any]) -> pd.DataFrame
         dt_unit=time_cfg.get("dt_unit", "s"),
     )
     return out
+
+# ---------- UID fingerprint (client identity approximation) ----------
+
+
+UID_DEFAULT_COLS: tuple[str, ...] = (
+    "card1", "card2", "card3", "card4", "card5", "card6",
+    "addr1", "day_first",
+)
+
+
+def add_day_first(
+    df: pd.DataFrame,
+    seconds_per_day: int = 86400,
+) -> pd.DataFrame:
+    """day_first_approx = floor(TransactionDT / seconds_per_day) - D1
+
+    Идея из решений соревнования: если D1 — дни с момента первой активности
+    карты (cumulative), то (день_транзакции - D1) даёт приблизительный день
+    первой активности. Используется как часть fingerprint клиента
+
+    ВАЖНО: если D1 оказался "дни с предыдущей транзакции" (non-cumulative),
+    формула даёт день **предыдущей** транзакции, а не первой. Проверка
+    семантики D1 на реальных данных — в notebooks/13_uid_fingerprint.ipynb
+
+    Параметры
+    ----------
+    df : pd.DataFrame
+        Должен содержать TransactionDT и D1
+    seconds_per_day : int
+        Для конверсии TransactionDT (секунды) в дни. По умолчанию 86400
+
+    Возвращает
+    ----------
+    pd.DataFrame
+        Копия df с колонкой day_first (float32; NaN где D1 is NaN)
+    """
+    for c in ("TransactionDT", "D1"):
+        if c not in df.columns:
+            raise ValueError(f"missing column: {c}")
+
+    out = df.copy()
+    txn_day = (out["TransactionDT"] // seconds_per_day).astype("int64")
+    # float32 достаточно: диапазон ~0..200, NaN сохраняется
+    out["day_first"] = (txn_day - out["D1"]).astype("float32")
+    return out
+
+
+def build_uid(
+    df: pd.DataFrame,
+    cols: tuple[str, ...] = UID_DEFAULT_COLS,
+    uid_col: str = "uid",
+) -> pd.DataFrame:
+    """Собирает строковый fingerprint клиента из колонок cols
+
+    Значения конкатенируются через '|', NaN -> 'NA'. Возвращает копию df
+    с новой колонкой uid (string dtype)
+
+    Параметры
+    ----------
+    df : pd.DataFrame
+        Должен содержать все колонки из cols
+    cols : tuple of str
+        Колонки fingerprint. По умолчанию UID_DEFAULT_COLS
+    uid_col : str
+        Имя новой колонки. По умолчанию 'uid'
+
+    Возвращает
+    ----------
+    pd.DataFrame
+        Копия df с новой колонкой uid (string dtype)
+    """
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        raise ValueError(f"missing columns for uid: {missing}")
+
+    out = df.copy()
+    parts = [out[c].astype("string").fillna("NA") for c in cols]
+    uid = parts[0]
+    for p in parts[1:]:
+        uid = uid.str.cat(p, sep="|")
+    out[uid_col] = uid.astype("string")
+    return out
