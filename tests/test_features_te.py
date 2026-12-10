@@ -103,5 +103,5 @@ class TestContract:
             enc.transform(pd.DataFrame({"cat": ["A"]}))
 
     def test_missing_column(self, simple_df):
-        with pytest.raises(ValueError, match="cat"):
+        with pytest.raises(ValueError, match="missing_col"):
             TimeAwareTargetEncoder(["cat", "missing_col"]).fit(simple_df)

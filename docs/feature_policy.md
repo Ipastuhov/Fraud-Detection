@@ -123,4 +123,16 @@ This reduces 339 V columns to ~5-15 useful features + block-level flags.
 
 - `docs/problem_statement.md` §4 — граница знания (концептуально).
 - `docs/decisions.md` — схема split (time-based 60/20/20) и защита от temporal leakage.
-- `docs/data_dictionary.md` — описание групп признаков.
+- `docs/data_dictionary.md` — описание групп признаков
+
+## Missing values policy
+
+- **LightGBM / CatBoost:** NaN остаются как есть. Импутация (медиана/мода)
+  уничтожает сигнал «пропуск». NaN — это информация, не дефект.
+- **Линейные модели (LR, LogReg):** `SimpleImputer(strategy="median")` в Pipeline.
+  Деревья — без импутации; линейные — с.
+- **Дополнительные признаки:** `n_missing_<group>` (V, id, D, M, C) и
+  `n_missing_total` — row-wise агрегаты по текущей строке. Разрешены
+  (feature_policy.md, «производные»).
+- **Не использовать:** заполнение NaN «средним по всей таблице train+val» —
+  leakage. Если заполнять, то `fit` только на train.
