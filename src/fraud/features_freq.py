@@ -42,8 +42,10 @@ class FrequencyEncoder:
             s = df[c].astype("object") 
             is_na = s.isna()
             non_null = s[~is_na]
-            vc = non_null.value_counts(normalize=self.normalize)
-            self.maps_[c] = vc.to_dict()
+            counts = non_null.value_counts(normalize=False) 
+            if self.normalize:
+                counts = counts / len(df)   
+            self.maps_[c] = counts.to_dict()
             n_nan = int(is_na.sum())
             self.nan_freq_[c] = (
                 float(n_nan / len(df)) if self.normalize else float(n_nan)
