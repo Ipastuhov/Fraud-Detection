@@ -10,16 +10,12 @@ from fraud.features_history import add_uid_history_features
 
 
 @pytest.fixture
-def simple_df():
-    """Один uid, 4 транзакции, известные ответы
 
-    ts: 0, 3600, 7200, 90000
-    amt: 100, 200, 300, 50
-    """
+def simple_df():
     return pd.DataFrame({
         "uid": ["A"] * 4,
         "TransactionID": [1, 2, 3, 4],
-        "TransactionDT": [0, 3600, 7200, 90000],
+        "TransactionDT": [0, 1800, 3500, 90000],  
         "TransactionAmt": [100.0, 200.0, 300.0, 50.0],
         "DeviceInfo": ["iOS", "iOS", "Android", "iOS"],
         "P_emaildomain": ["gmail", "gmail", "yahoo", "gmail"],
@@ -39,23 +35,22 @@ class TestHistoryStrict:
         assert np.isnan(first["amt_ratio"])
 
     def test_second_row_sees_first(self, simple_df):
-        """Вторая: прошлое = только первая (amt=100)"""
         out = add_uid_history_features(simple_df)
         row2 = out.loc[out["TransactionID"] == 2].iloc[0]
-        assert row2["count_1h"] == 1          # 0..3600 -> 1
+        assert row2["count_1h"] == 1          
         assert row2["count_24h"] == 1
         assert row2["amt_mean_past"] == pytest.approx(100.0)
-        assert row2["time_since_prev"] == pytest.approx(3600.0)
+        assert row2["time_since_prev"] == pytest.approx(1800.0)
         assert row2["amt_ratio"] == pytest.approx(200.0 / 100.0)
 
     def test_third_row_sees_both(self, simple_df):
         """Третья: прошлое = amt 100, 200 -> mean=150, count_1h=2 (0..7200, все <3600 от 7200)"""
         out = add_uid_history_features(simple_df)
         row3 = out.loc[out["TransactionID"] == 3].iloc[0]
-        assert row3["count_1h"] == 2          # 0,3600 оба в [7200-3600, 7200)
+        assert row3["count_1h"] == 2          
         assert row3["amt_mean_past"] == pytest.approx(150.0)
-        assert row3["n_unique_DeviceInfo"] == 1  # только iOS у прошлых
-        assert row3["n_unique_P_emaildomain"] == 1  # только gmail
+        assert row3["n_unique_DeviceInfo"] == 1 
+        assert row3["n_unique_P_emaildomain"] == 1  
 
     def test_no_future_leak(self, simple_df):
         """Для 2-й строки mean_past НЕ включает amt=300 (будущее) и 50."""

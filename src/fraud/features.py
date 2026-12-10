@@ -103,7 +103,7 @@ def add_time_features(
     dt = pd.to_datetime(out["TransactionDT"], unit=dt_unit, origin=origin)
 
     out["hour"] = dt.dt.hour.astype("int8")
-    out["day_of_week"] = dt.dt.dayofweek.astype("int8")
+    out["day_of_week"] = dt.dt.day_of_week.astype("int8")
     out["is_weekend"] = (out["day_of_week"] >= 5).astype("int8")
 
     return out
